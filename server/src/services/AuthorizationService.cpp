@@ -111,6 +111,7 @@ void AuthorizationService::closeIntent(const AuthRequest& request, const LogEven
 
 AuthResponse AuthorizationService::refuse(const AuthRequest& request, AuthStatus status, const std::string& reason)
 {
+    // A decision that cannot be written to the log is not given: the answer becomes Error.
     if (!_log.record(decisionEvent(request, Outcome::Failure, std::string("status=") + authStatusToString(status) + " " + reason))) return unavailable(request);
 
     AuthResponse response;
@@ -365,6 +366,7 @@ std::optional<LogEvent> AuthorizationService::resolve(const LogEntry& intent)
     LogEvent result = intent.getEvent();
     if (isPinOp(result.opId))
     {
+        // A PIN counter change leaves no record of its own to look up, so the outcome cannot be established.
         result.outcome = Outcome::Failure;
         result.details += " recovered=unverified";
         return result;

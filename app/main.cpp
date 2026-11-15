@@ -170,7 +170,7 @@ int runDemo(BankNode& bank, AtmNode& atm)
 
 void showWelcome()
 {
-    Panel("GABELLA BANK · " + kDemoAtm).text("Terminal ready").hint("Type help for commands").render(std::cout, gColor);
+    Panel("GABELLA BANK · " + kDemoAtm).text("Terminal ready").hint("The server decides, the ATM executes. Type help for commands.").render(std::cout, gColor);
 
     Panel cards("DEMO CARDS");
     int index = 1;
@@ -330,7 +330,8 @@ int main(int argc, char** argv)
         if (mode == "admin") return bank.console.run(std::cin, std::cout);
 
         const term::Style style{ true, gColor, mode == "atm" };
-        AtmNode atm(kDemoAtm, clock, bank.server, keys.signPublic, keys.boxPublic, demoAtmKeys(kDemoAtm), bank.cassettes.expected(kDemoAtm), dataDir, bank.config.checkpointInterval, mode == "demo", style);
+        AtmNode atm(
+            kDemoAtm, clock, bank.server, keys.signPublic, keys.boxPublic, demoAtmKeys(kDemoAtm), bank.cassettes.expected(kDemoAtm), dataDir, bank.config.checkpointInterval, mode == "demo", style);
         const LoggerState atmLog = atm.log.init();
         if (atmLog != LoggerState::Ready) term::line(std::cout, "!", std::string("ATM log is ") + loggerStateToString(atmLog) + ", the ATM will stay out of service", Tone::Bad, gColor);
 

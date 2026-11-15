@@ -19,7 +19,7 @@
 struct ConsoleApproval
 {
     ApprovalResult result = ApprovalResult::NotEligible;
-    std::optional<EnqueueResult> queued;
+    std::optional<EnqueueResult> queued;   // set only when this approval completed the request
     std::optional<ResolveResult> resolved;
 };
 
@@ -30,6 +30,8 @@ struct PendingView
     std::uint32_t approvals = 0;
 };
 
+// The administrator's console on the server itself. Every call needs the token of a logged-in Admin;
+// the token is bound to kAdminConsoleAtmId, so a token from an ATM does not work here.
 class AdminConsole
 {
 private:
@@ -73,6 +75,7 @@ public:
     [[nodiscard]] std::optional<StaffLoginResult> login(const std::string& staffId, const std::string& password);
     void logout(const std::string& token);
 
+    // PendingApproval + requestId when the request was opened; the initiator's own approval is counted.
     [[nodiscard]] Decision createRequest(const std::string& token, Action action, const std::string& atmId, const std::string& extra = "");
     [[nodiscard]] ConsoleApproval approve(const std::string& token, const std::string& requestId);
     [[nodiscard]] Decision proposeResolution(const std::string& token, std::int64_t txId, bool commit, const std::string& reason);
@@ -85,5 +88,6 @@ public:
     static std::string formatPending(const PendingView& view);
     static std::string formatDispute(const TxRecord& tx, std::int64_t now);
 
+    // Line-oriented session: help, login, atms, pending, request, approve, disputes, resolve, logout, quit.
     int run(std::istream& in, std::ostream& out);
 };

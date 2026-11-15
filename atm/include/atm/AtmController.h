@@ -52,7 +52,7 @@ private:
 
     void sessionFlow(const Card& card);
     void endSession();
-    void terminate(ScreenId screen, const std::string& reason, Outcome outcome = Outcome::Failure);
+    void terminate(ScreenId screen, const std::string& reason, Outcome outcome = Outcome::Failure, const std::string& detail = "");
     void enterOutOfService(bool retainCard, const std::string& reason);
     void step(SessionState to);
     void failSafe(const std::string& reason);

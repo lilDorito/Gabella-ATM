@@ -205,7 +205,7 @@ void AtmController::sessionFlow(const Card& cardIn)
     if (card.isExpired(now.first, now.second) || !card.isValidLuhn())
     {
         logQuiet(EventType::CARD_REJECTED, Outcome::Failure, "reason=expired_or_invalid");
-        terminate(ScreenId::TakeCard, "card_rejected");
+        terminate(ScreenId::TakeCard, "card_rejected", Outcome::Failure, "card_rejected");
         return;
     }
 
@@ -237,7 +237,7 @@ void AtmController::sessionFlow(const Card& cardIn)
         }
         if (amount->kop() <= 0 || !amount->isMultipleOf(kStepKop))
         {
-            terminate(ScreenId::Error, "invalid_amount");
+            terminate(ScreenId::Error, "invalid_amount", Outcome::Failure, "The amount must be a multiple of 100 UAH");
             return;
         }
         _session->setAmountKop(amount->kop());
@@ -389,11 +389,11 @@ void AtmController::sessionFlow(const Card& cardIn)
     }
 }
 
-void AtmController::terminate(ScreenId screen, const std::string& reason, Outcome outcome)
+void AtmController::terminate(ScreenId screen, const std::string& reason, Outcome outcome, const std::string& detail)
 {
     if (_outOfService || !_session || _session->getState() == SessionState::OutOfService) return;
 
-    _display.show(screen);
+    _display.show(screen, detail);
     logQuiet(EventType::SESSION_ABORTED, outcome, "reason=" + reason);
     if (_session->getState() != SessionState::Terminated) step(SessionState::Terminated);
 }
@@ -633,6 +633,7 @@ void AtmController::reportCassettes(StatusReport report, Role role, const std::s
     if (flushStatusReports())
     {
         logQuiet(EventType::AUDIT_ACCESS, Outcome::Success, "action=" + action, 0, role);
+        _display.show(ScreenId::ServiceMenu, action == "LoadCash" ? "Cassettes loaded; the bank confirmed the new counts" : "Cash collected; the bank recorded the counts");
         return;
     }
     logQuiet(EventType::AUDIT_ACCESS, Outcome::Failure, "action=" + action + " reason=status_unconfirmed", 0, role);

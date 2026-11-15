@@ -122,7 +122,11 @@ void DisplayEmulator::render(ScreenId id, const std::string& detail)
     case ScreenId::InsufficientFunds: Panel("GABELLA BANK", Tone::Warn).text("Insufficient funds", Tone::Warn).hint("Try a smaller amount").render(_out, c); return;
     case ScreenId::LimitExceeded: Panel("GABELLA BANK", Tone::Warn).text("Limit exceeded", Tone::Warn).hint("Up to 10 000 UAH at a time and 20 000 UAH a day").render(_out, c); return;
     case ScreenId::TakeCash: Panel("GABELLA BANK", Tone::Good).text("Please take your cash", Tone::Good).render(_out, c); return;
-    case ScreenId::TakeCard: term::line(_out, "▸", "Please take your card", Tone::Accent, c); return;
+    case ScreenId::TakeCard:
+        if (detail == "card_rejected") Panel("GABELLA BANK", Tone::Warn).text("Card not accepted", Tone::Warn).hint("The card has expired or its number is invalid").render(_out, c);
+        if (_history.size() >= 2 && _history[_history.size() - 2] == ScreenId::TakeCard) return;
+        term::line(_out, "▸", "Please take your card", Tone::Accent, c);
+        return;
     case ScreenId::OutOfService: Panel("GABELLA BANK", Tone::Bad).text("Temporarily out of service", Tone::Bad).hint("Please use another ATM").render(_out, c); return;
     case ScreenId::Error:
     {
@@ -171,6 +175,11 @@ void DisplayEmulator::renderService(const std::string& detail)
         for (std::size_t i = 3; i < words.size(); ++i) rest += (rest.empty() ? "" : " ") + words[i];
         _out << "  " << term::paint(term::fit(words[0], 7), Tone::Dim, c) << term::fit(words.size() > 1 ? words[1] : "", 22) << term::paint(term::fit(outcome, 9), tone, c)
              << term::paint(rest, Tone::Dim, c) << "\n";
+        return;
+    }
+    if (startsWith(detail, "Cassettes loaded") || startsWith(detail, "Cash collected"))
+    {
+        Panel("CASSETTES", Tone::Good).text(detail, Tone::Good).render(_out, c);
         return;
     }
     if (startsWith(detail, "Log intact"))
